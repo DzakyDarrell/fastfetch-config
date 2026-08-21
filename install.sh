@@ -2,9 +2,10 @@
 #
 # install.sh — install this fastfetch configuration
 #
-# Backs up any existing ~/.config/fastfetch/config.jsonc and config.json
-# (renaming them to *.bak), then copies this repo's config.jsonc and
-# logo assets into ~/.config/fastfetch/.
+# Lets you pick a logo style (logo / logo-colored / logo-ascii), backs up
+# any existing ~/.config/fastfetch/config.jsonc and config.json (renaming
+# them to *.bak), then copies the chosen style's config.jsonc + logo file
+# into ~/.config/fastfetch/.
 #
 # Usage:
 #   ./install.sh
@@ -16,14 +17,35 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 
 TARGET_DIR="${HOME}/.config/fastfetch"
 
-FILES_TO_INSTALL=(
-    "config.jsonc"
-    "logo.png"
-    "logo_color.png"
-    "logo_ascii.txt"
+# style_folder -> logo filename inside that folder
+declare -A STYLE_LOGO=(
+    ["logo"]="logo.png"
+    ["logo-colored"]="logo_colored.png"
+    ["logo-ascii"]="logo_ascii.txt"
 )
 
-echo "==> Installing fastfetch config to ${TARGET_DIR}"
+echo "Which style do you want to install?"
+echo "  1) logo          (plain image logo)"
+echo "  2) logo-colored  (colored image logo)"
+echo "  3) logo-ascii    (ASCII art logo)"
+read -rp "Enter 1, 2, or 3: " choice
+
+case "${choice}" in
+    1) STYLE="logo" ;;
+    2) STYLE="logo-colored" ;;
+    3) STYLE="logo-ascii" ;;
+    *) echo "Invalid choice: ${choice}" >&2; exit 1 ;;
+esac
+
+STYLE_DIR="${SCRIPT_DIR}/${STYLE}"
+LOGO_FILE="${STYLE_LOGO[${STYLE}]}"
+
+if [[ ! -d "${STYLE_DIR}" ]]; then
+    echo "Error: expected folder not found: ${STYLE_DIR}" >&2
+    exit 1
+fi
+
+echo "==> Installing '${STYLE}' style to ${TARGET_DIR}"
 
 mkdir -p "${TARGET_DIR}"
 
@@ -41,15 +63,20 @@ for cfg in "config.jsonc" "config.json"; do
     fi
 done
 
-# Copy new files into place
-for f in "${FILES_TO_INSTALL[@]}"; do
-    src="${SCRIPT_DIR}/${f}"
-    if [[ ! -f "${src}" ]]; then
-        echo "  ! Warning: ${f} not found next to install.sh, skipping" >&2
-        continue
-    fi
-    echo "  - Copying ${f}"
-    cp -f -- "${src}" "${TARGET_DIR}/${f}"
-done
+# Copy config.jsonc from the chosen style folder
+if [[ -f "${STYLE_DIR}/config.jsonc" ]]; then
+    echo "  - Copying config.jsonc"
+    cp -f -- "${STYLE_DIR}/config.jsonc" "${TARGET_DIR}/config.jsonc"
+else
+    echo "  ! Warning: config.jsonc not found in ${STYLE_DIR}, skipping" >&2
+fi
+
+# Copy the logo file for the chosen style
+if [[ -f "${STYLE_DIR}/${LOGO_FILE}" ]]; then
+    echo "  - Copying ${LOGO_FILE}"
+    cp -f -- "${STYLE_DIR}/${LOGO_FILE}" "${TARGET_DIR}/${LOGO_FILE}"
+else
+    echo "  ! Warning: ${LOGO_FILE} not found in ${STYLE_DIR}, skipping" >&2
+fi
 
 echo "==> Done. Run 'fastfetch' to see your new config."

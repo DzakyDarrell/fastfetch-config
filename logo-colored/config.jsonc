@@ -1,0 +1,72 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+            "source": "~/.config/fastfetch/logo_colored.png",
+            "height": 12
+    },
+    "display": {
+        "separator": " "
+    },
+    "modules": [
+        {
+            "type": "title",
+        },
+        "break",
+        {
+            "type": "os",
+            "format": "{pretty-name}",
+            "key": "┌ ",
+            "keyColor": "green",
+        },
+        {
+            "type": "kernel",
+            "format": "{sysname} \u001b[33m{release}\u001b[0m",
+            "key": "├ ",
+            "keyColor": "green",
+        },
+        {
+            "type": "packages",
+            "format": "({pacman} Pacman) ({flatpak-system} Flatpak)",
+            "key": "├ ",
+            "keyColor": "green",  
+        },
+        {
+            "type": "de",
+            "format": "{pretty-name} \u001b[33m{version}\u001b[0m",
+            "key": "├ ",
+            "keyColor": "green",
+        },
+        {
+          "type": "command",
+          "key": "├ ",
+          "keyColor": "green",
+          "text": "pacman -Q noctalia | awk '{print $2}'",
+          "format": "Noctalia \u001b[33m{0}\u001b[0m",
+        },
+        {
+            "type": "wm",
+            "format": "{process-name} \u001b[33m{version}\u001b[0m ({protocol-name})",
+            "key": "└ ",
+            "keyColor": "green",
+        },
+        "break",
+        {
+            "type": "cpu",
+            "format": "{name}",
+            "key": "┌ ",
+            "keyColor": "green",
+        },
+        {
+            "type": "gpu",
+            "format": "{vendor} {name}",
+            "key": "├ ",
+            "keyColor": "green",
+        },
+        {
+            "type": "memory",
+            "format": "RAM {total}",
+            "key": "└ ",
+            "keyColor": "green",
+        },
+    ]
+}
